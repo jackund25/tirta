@@ -1,0 +1,11 @@
+# Bahan kerja yang tidak boleh tampil di repositori publik
+konteks/
+RAB*.json
+*.xlsx
+*.docx
+*.pdf
+
+uji/hasil/
+__pycache__/
+.DS_Store
+Thumbs.db
