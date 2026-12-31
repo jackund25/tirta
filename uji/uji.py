@@ -1,5 +1,5 @@
 """Uji alur utama. Jalankan: python uji/uji.py"""
-import functools, http.server, json, os, sys, tempfile, threading, warnings
+import functools, http.server, json, os, re, struct, sys, tempfile, threading, warnings, zipfile
 import openpyxl
 from playwright.sync_api import sync_playwright
 
@@ -44,6 +44,27 @@ with sync_playwright() as p:
     with L.expect_download() as d: L.click('[data-a=bagi] >> nth=0')
     berkas = os.path.join(TMP, 'laporan.json'); d.value.save_as(berkas)
     c2 = b.new_context(viewport={'width': 1366, 'height': 820}); g = halaman(c2, '#/kantor/data'); g.set_input_files('input[data-u=laporan]', berkas); g.wait_for_selector('.rn h2'); ok('Berkas laporan terbuka di laptop lain', g.locator('.rn h2').first.inner_text() == json.load(open(berkas, encoding='utf-8'))['titik']['kode'])
+
+    # titik bisa dibangun, foto kondisi boleh dilewati, paling banyak 10, dan ukurannya dibatasi
+    c5 = b.new_context(viewport={'width': 1366, 'height': 820}, accept_downloads=True); P, Q = halaman(c5, '#/lapangan'), halaman(c5, '#/kantor/periksa')
+    P.click('[data-a=d3]'); P.click('.lk [data-k="0"]'); ok('Bisa dibangun tetap punya opsi foto', P.locator('input[value=bisa]').is_checked() and P.locator('.lain input[type=file]').count() == 1)
+    P.click('.lk [data-k="4"]'); ok('Foto kondisi boleh dilewati', P.locator('[data-a=kirim]').is_enabled()); P.click('.lk [data-k="0"]')
+    berat = os.path.join(TMP, 'berat.bmp'); lb, tg = 2400, 1800  # gambar acak, paling sulit diperkecil
+    open(berat, 'wb').write(struct.pack('<2sIHHIIiiHHIIiiII', b'BM', 54 + lb * tg * 3, 0, 0, 54, 40, lb, tg, 1, 24, 0, lb * tg * 3, 0, 0, 0, 0) + os.urandom(lb * tg * 3))
+    for i in range(10):
+        P.set_input_files(f'input[data-p="Tambahan {i + 1}"]', berat if i == 0 else os.path.join(AKAR, 'img', 'kanal-1.jpg')); P.wait_for_selector(f'#jfl >> text={i + 1} dari 10 foto')
+    ok('Berhenti di 10 foto', P.locator('.lain .kf').count() == 10 and P.locator('.lain label:not(.ada)').count() == 0)
+    besar = P.evaluate("fotoLain(cari(U.id).draf).map(a => Math.round(besarFoto(srcFoto(cari(U.id), a, cari(U.id).draf)) / 1024))"); ok(f'Tiap foto paling besar 300 KB (terbesar {max(besar)} KB)', len(besar) == 10 and 0 < max(besar) <= 300)
+    P.locator('#jfl').scroll_into_view_if_needed(); foto(P, 'lapangan-foto-kondisi')
+    P.click('[data-a=hapusFoto][data-k="Tambahan 3"]'); P.wait_for_selector('#jfl >> text=9 dari 10 foto'); ok('Foto yang dihapus ikut hilang dari penyimpanan', P.evaluate("new Promise(r => setTimeout(async () => r((await Db.kunci()).filter(k => String(k).includes('uTambahan')).length), 300))") == 9)
+    P.reload(); P.wait_for_selector('#app *'); ok('Foto kondisi tetap ada setelah dibuka ulang', P.evaluate("Math.max(...S.titik.filter(t => t.draf).map(t => fotoLain(t.draf).filter(a => srcFoto(t, a, t.draf)).length))") == 9)
+    P.evaluate("U.id = S.titik.find(t => fotoLain(t.draf).length).id; U.scr = 'form'; U.pg = 4; gambar()"); kode = P.evaluate('cari(U.id).kode'); P.click('[data-a=kirim]'); P.wait_for_selector('.st.antre'); P.click('.sg')
+    Q.click(f'.kol1 >> text={kode}'); ok('Kantor melihat semua foto kondisi', Q.locator('.lima .gb').count() == 9 and Q.evaluate("Promise.all([...document.querySelectorAll('.lima img')].map(i => { i.loading = 'eager'; return i.decode().then(() => i.naturalWidth > 0); })).then(a => a.every(Boolean))")); Q.locator('.lima').scroll_into_view_if_needed(); foto(Q, 'kantor-foto-kondisi')
+    with P.expect_download() as d: P.locator('.kt2', has_text=kode).locator('[data-a=bagi]').click()
+    f = os.path.join(TMP, 'foto.json'); d.value.save_as(f); g = halaman(b.new_context(), '#/kantor/data'); g.set_input_files('input[data-u=laporan]', f); g.wait_for_selector('.rn h2'); ok('Berkas laporan membawa foto kondisi', g.locator('.lima .gb').count() == 9)
+    Q.goto(U + '#/kantor/data'); Q.wait_for_selector('.dt')
+    with Q.expect_download() as d: Q.click('[data-a=kExcel]')
+    f = os.path.join(TMP, 'foto.xlsx'); d.value.save_as(f); w = openpyxl.load_workbook(f).active; ok('Excel memuat kolom foto tambahan', w.max_column == 32 and w.cell(1, 32).value == 'Tambahan 9' and sum(int(k) >= 23 for k in re.findall(r'<xdr:from><xdr:col>(\d+)', zipfile.ZipFile(f).read('xl/drawings/drawing1.xml').decode())) == 9)
 
     # GPS
     L.click('.bn >> text=Titik'); L.click('[data-a=dekat]'); L.wait_for_selector('text=CTH-DEKAT-001'); L.click('.kt1 >> nth=0'); L.wait_for_selector('.lj'); L.wait_for_timeout(200)

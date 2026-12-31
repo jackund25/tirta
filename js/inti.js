@@ -75,15 +75,22 @@ function kirimAntre() {
 }
 
 /* ---------- foto ---------- */
-const srcFoto = (t, a, f = t.lap) => { const v = f?.foto?.[a]; return !v ? '' : v[0] === 'c' ? `foto/${v.slice(1)}-${a.toLowerCase()}.jpg` : FO[`${t.id}/${v}`] || ''; };
+const srcFoto = (t, a, f = t.lap) => { const v = f?.foto?.[a]; return !v ? '' : v[0] === 'c' ? `foto/${v.slice(1)}${v.includes('-') ? '' : '-' + a.toLowerCase()}.jpg` : FO[`${t.id}/${v}`] || ''; };
+const fotoLain = f => LAIN.filter(a => f?.foto?.[a]);
+const besarFoto = s => s.startsWith('data:') ? (s.length - s.indexOf(',') - 1) * .75 : 0;
+function buangFoto(t, v) { if (v?.[0] !== 'u' || Object.values(t.lap?.foto || {}).includes(v)) return; delete FO[`${t.id}/${v}`]; Db.del(`f:${t.id}/${v}`).catch(() => 0); }
 const gbr = (t, a, f) => `<button class="gb" data-a="besar" data-i="${esc(t.id)}" data-k="${a}" aria-label="Perbesar foto ${a.toLowerCase()}"><img src="${esc(srcFoto(t, a, f))}" alt="Foto ${a.toLowerCase()} ${esc(t.kode)}" loading="lazy"><b>${a}</b></button>`;
 const potret = (file, t, a) => new Promise((ok, no) => {
   const u = URL.createObjectURL(file), m = new Image(); m.onerror = no;
   m.onload = () => {
-    const k = Math.min(1, 1280 / Math.max(m.width, m.height)), c = document.createElement('canvas'), x = c.getContext('2d'); c.width = m.width * k; c.height = m.height * k; x.drawImage(m, 0, 0, c.width, c.height);
-    const h = Math.max(13, c.width / 38), b = [`${t.kode}, ${a.toLowerCase()}`, `${new Date().toLocaleString('id-ID')}`, `${krd(S.pos.lat, S.pos.lon)} ±${nf(S.pos.acc)} m${S.pos.sim ? ' (posisi simulasi)' : ''}`];
-    x.fillStyle = 'rgba(20,28,12,.72)'; x.fillRect(0, c.height - h * 4.4, c.width, h * 4.4); x.fillStyle = '#fff'; x.font = `500 ${h}px Barlow,sans-serif`; b.forEach((s, i) => x.fillText(s, h * .7, c.height - h * (3.2 - i * 1.3), c.width - h * 1.4));
-    URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', .78));
+    const c = document.createElement('canvas'), x = c.getContext('2d'), b = [`${t.kode}, ${a.replace(/ \d+$/, '').toLowerCase()}`, `${new Date().toLocaleString('id-ID')}`, `${krd(S.pos.lat, S.pos.lon)} ±${nf(S.pos.acc)} m${S.pos.sim ? ' (posisi simulasi)' : ''}`]; let d;
+    // diperkecil bertahap sampai masuk batas MAKS_KB: mutunya dulu, baru ukurannya
+    cari: for (const sisi of [1280, 1024, 800, 640]) {
+      const k = Math.min(1, sisi / Math.max(m.width, m.height)); c.width = m.width * k; c.height = m.height * k; x.drawImage(m, 0, 0, c.width, c.height);
+      const h = Math.max(13, c.width / 38); x.fillStyle = 'rgba(20,28,12,.72)'; x.fillRect(0, c.height - h * 4.4, c.width, h * 4.4); x.fillStyle = '#fff'; x.font = `500 ${h}px Barlow,sans-serif`; b.forEach((s, i) => x.fillText(s, h * .7, c.height - h * (3.2 - i * 1.3), c.width - h * 1.4));
+      for (const mutu of [.78, .64, .5]) { d = c.toDataURL('image/jpeg', mutu); if (besarFoto(d) <= MAKS_KB * 1024) break cari; }
+    }
+    URL.revokeObjectURL(u); ok(d);
   }; m.src = u;
 });
 

@@ -2,11 +2,14 @@
 const GESER = 20;   // meter. Usulan di SKPL, menunggu keputusan tim perencana
 const DEKAT = 50;   // meter ke infrastruktur lama. Angka contoh, menunggu tim perencana
 const AKURASI = 10; // meter
+const MAKS_FOTO = 10; // foto tambahan per laporan, di luar empat arah dan foto bukti
+const MAKS_KB = 300;  // ukuran terbesar tiap foto setelah diperkecil
 
 const ST = { belum: 'Belum disurvei', draf: 'Draf', antre: 'Menunggu sinyal', terkirim: 'Terkirim', perbaikan: 'Perlu perbaikan', perencana: 'Di tim perencana', setuju: 'Disetujui', batal: 'Tidak dibangun' };
 const WARNA = { belum: '#ffffff', draf: '#ffffff', antre: '#f2c75c', terkirim: '#2f6db5', perbaikan: '#b5432a', perencana: '#7a5230', setuju: '#3f7a35', batal: '#6b6b66' };
 const JENIS = ['Sekat permanen', 'Sekat semi permanen', 'Timbun kanal'];
 const ARAH = ['Hulu', 'Hilir', 'Kanan', 'Kiri'];
+const LAIN = Array.from({ length: MAKS_FOTO }, (_, i) => `Tambahan ${i + 1}`);
 const ALASAN = ['Kanal tidak ada atau sudah tertutup', 'Sudah ada sekat di titik itu', 'Lebar atau kedalaman kanal tidak sesuai', 'Tanah atau tebing tidak stabil', 'Lokasi tidak bisa dijangkau', 'Pemilik lahan tidak mengizinkan', 'Koordinat rencana keliru', 'Lainnya'];
 const PILIH = {
   alir: ['Mengalir deras', 'Mengalir pelan', 'Tergenang', 'Kering'],

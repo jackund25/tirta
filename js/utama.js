@@ -35,7 +35,7 @@ document.addEventListener('change', async e => {
   const x = e.target;
   if (x.dataset.s) { K[x.dataset.s] = x.value; if (K.hal === 'peta') { K.buka = null; laci(); return isiPeta(true); } return gambar(); }
   if (x.dataset.l) { K.lap[x.dataset.l] = x.checked ? 1 : 0; return isiPeta(); }
-  if (x.dataset.p && x.files[0]) { const t = cari(U.id), a = x.dataset.p; try { const d = await potret(x.files[0], t, a), nm = 'u' + a + Date.now(); FO[`${t.id}/${nm}`] = d; await Db.put(`f:${t.id}/${nm}`, d); t.draf.foto[a] = nm; await simpan(); } catch { pesan('Foto tidak bisa dibaca. Coba ambil ulang.'); } return gambar(); }
+  if (x.dataset.p && x.files[0]) { const t = cari(U.id), a = x.dataset.p; try { const d = await potret(x.files[0], t, a), nm = 'u' + a + Date.now(), lama = t.draf.foto[a]; FO[`${t.id}/${nm}`] = d; await Db.put(`f:${t.id}/${nm}`, d); t.draf.foto[a] = nm; buangFoto(t, lama); await simpan(); } catch { pesan('Foto tidak bisa dibaca. Coba ambil ulang.'); } return gambar(); }
   if (x.dataset.u && x.files.length) {
     const f = [...x.files]; x.value = '';
     if (x.dataset.u === 'titik') return bacaTitik(f[0]).catch(() => pesan('Berkas Excel tidak bisa dibaca.')); if (x.dataset.u === 'laporan') return bacaLaporan(f);
