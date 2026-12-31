@@ -21,7 +21,7 @@ function gambar() {
 const A = {
   ...AL, ...AK, tutup: () => { tutup(); return 'diam'; },
   besar: e => { const t = cari(e.dataset.i), a = e.dataset.k, f = U.scr === 'form' && lap() ? t.draf : t.lap; dialog(`<img class="bsr" src="${esc(srcFoto(t, a, f))}" alt="Foto ${a.toLowerCase()}"><div class="ad"><p>${esc(t.kode)}, ${a.toLowerCase()}</p><button class="bt g" data-a="tutup">Tutup</button></div>`); return 'diam'; },
-  ulang: async () => { clearTimeout(simpanan); await Db.bersih().catch(() => 0); navigator.geolocation?.clearWatch(wGps); S = awal(); FO = {}; Object.assign(U, { scr: 'titik', id: null, pg: 0, cari: '' }); await simpan(); pesan('Data contoh kembali seperti semula.'); }
+  ulang: async () => { await Db.bersih().catch(() => 0); navigator.geolocation?.clearWatch(wGps); S = awal(); FO = {}; Object.assign(U, { scr: 'titik', id: null, pg: 0, cari: '' }); await simpan(); pesan('Data contoh kembali seperti semula.'); }
 };
 document.addEventListener('click', async e => {
   if (e.target.id === 'dialog') return tutup();
@@ -44,6 +44,7 @@ document.addEventListener('change', async e => {
 });
 addEventListener('hashchange', () => { tutup(); scrollTo(0, 0); gambar(); });
 addEventListener('online', () => { const n = kirimAntre(); if (n) pesan(`${n} laporan antre terkirim.`); gambar(); }); addEventListener('offline', gambar);
-if (siar) siar.onmessage = async () => { const isi = lap() && U.scr === 'form' || kan() && document.activeElement?.id === 'kcat'; const pos = S.pos; await muat(); if (!pos.sim) S.pos = pos; if (!isi) gambar(); };
+let tSiar; if (siar) siar.onmessage = () => { clearTimeout(tSiar); tSiar = setTimeout(terima, 200); };
+async function terima() { const isi = lap() && U.scr === 'form' || kan() && document.activeElement?.id === 'kcat'; const pos = S.pos; await muat(); if (!pos.sim) S.pos = pos; if (!isi) gambar(); }
 muat().then(() => { kirimAntre(); gambar(); });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => 0);

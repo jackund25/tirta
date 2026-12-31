@@ -22,7 +22,7 @@ const Db = (() => {
     bersih: () => buka.then(d => d ? jalan('readwrite', s => s.clear()) : void mem.clear())
   };
 })();
-let S, FO = {}, simpanan = 0;
+let S, FO = {};
 const siar = 'BroadcastChannel' in window ? new BroadcastChannel('sitirta-beta') : null;
 const awal = () => ({ titik: dataContoh(), luring: false, pos: { ...POS0 }, rab: null });
 async function muat() {
@@ -30,7 +30,7 @@ async function muat() {
   if (!S?.titik) S = awal();
   FO = {}; for (const k of await Db.kunci().catch(() => [])) if (String(k).startsWith('f:')) FO[k.slice(2)] = await Db.get(k);
 }
-const simpan = () => { clearTimeout(simpanan); return new Promise(ok => simpanan = setTimeout(async () => { try { await Db.put('S', S); siar?.postMessage(1); } catch { pesan('Penyimpanan perangkat penuh. Hapus sebagian foto lalu coba lagi.'); } ok(); }, 60)); };
+const simpan = async () => { try { await Db.put('S', S); siar?.postMessage(1); } catch { pesan('Penyimpanan perangkat penuh. Hapus sebagian foto lalu coba lagi.'); } };
 const cari = id => S.titik.find(t => t.id === id);
 const daring = () => navigator.onLine && !S.luring;
 const catat = (t, s) => t.log.push([new Date().toISOString(), s]);
