@@ -2,6 +2,7 @@
 const GESER = 20;   // meter. Usulan di SKPL, menunggu keputusan tim perencana
 const DEKAT = 50;   // meter ke infrastruktur lama. Angka contoh, menunggu tim perencana
 const AKURASI = 10; // meter
+const JAUH = 50;    // meter, petugas ke titik saat mengisi. Usulan, menunggu tim perencana
 const MAKS_FOTO = 10; // foto tambahan per laporan, di luar empat arah dan foto bukti
 const MAKS_KB = 300;  // ukuran terbesar tiap foto setelah diperkecil
 

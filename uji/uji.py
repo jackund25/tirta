@@ -66,6 +66,15 @@ with sync_playwright() as p:
     with Q.expect_download() as d: Q.click('[data-a=kExcel]')
     f = os.path.join(TMP, 'foto.xlsx'); d.value.save_as(f); w = openpyxl.load_workbook(f).active; ok('Excel memuat kolom foto tambahan', w.max_column == 32 and w.cell(1, 32).value == 'Tambahan 9' and sum(int(k) >= 23 for k in re.findall(r'<xdr:from><xdr:col>(\d+)', zipfile.ZipFile(f).read('xl/drawings/drawing1.xml').decode())) == 9)
 
+    # petugas mengisi dari jauh: diperingatkan di HP dan di kantor, tetapi tetap bisa dikirim
+    c6 = b.new_context(viewport={'width': 1366, 'height': 820}); P, Q = halaman(c6, '#/lapangan'), halaman(c6, '#/kantor/periksa')
+    P.click('.kt1 >> text=CTH-RIAU-001'); P.click('[data-a=isi]'); ok('Mengisi dari jauh diperingatkan sejak langkah pertama', '326 m dari titik' in P.inner_text('.al.jauh')); foto(P, 'lapangan-jauh')
+    P.evaluate("sampaiDi(cari('RIAU-1'))"); P.click('.isi [data-a=isi]'); ok('Peringatan hilang setelah posisi diperbarui di lokasi', P.locator('.al.jauh').count() == 0)
+    ok('Berdiri di lokasi baru tidak dianggap jauh', P.evaluate("(() => { const t = cari('RIAU-1'), [ulat, ulon] = maju(t.lat, t.lon, 70, 120), f = (la, lo) => ({ hasil: 'geser', ulat, ulon, gps: { j: jarak(la, lo, t.lat, t.lon), lat: la, lon: lo } }); return jarakIsi(t, f(ulat, ulon)) < 1 && jarakIsi(t, f(t.lat, t.lon)) < 1 && jarakIsi(t, f(...maju(t.lat, t.lon, 250, 200))) > JAUH; })()"))
+    P.evaluate("(() => { const t = cari('RIAU-1'); [S.pos.lat, S.pos.lon] = maju(t.lat, t.lon, 200, 300); isiContoh(t); U.pg = 4; gambar(); })()"); ok('Peringatan jarak tidak menghalangi pengiriman', 'Laporan diisi 300 m dari titik' in P.inner_text('.isi') and P.locator('[data-a=kirim]').is_enabled())
+    P.click('[data-a=kirim]'); Q.click('.kol1 >> text=CTH-RIAU-001'); ok('Pemeriksa melihat laporan yang diisi dari jauh', 'Laporan diisi 300 m dari titik' in Q.inner_text('.rn .al')); foto(Q, 'kantor-jauh')
+    ok('Laporan contoh lain tidak ikut ditandai', Q.evaluate("S.titik.filter(t => t.lap && jarakIsi(t, t.lap) > JAUH).length") == 1)
+
     # GPS
     L.click('.bn >> text=Titik'); L.click('[data-a=dekat]'); L.wait_for_selector('text=CTH-DEKAT-001'); L.click('.kt1 >> nth=0'); L.wait_for_selector('.lj'); L.wait_for_timeout(200)
     awal = L.inner_text('.lj strong'); c.set_geolocation({'latitude': -6.1998, 'longitude': 106.8002, 'accuracy': 6}); L.wait_for_timeout(800); ok(f'Jarak mengikuti GPS ({awal} menjadi {L.inner_text(".lj strong")})', L.inner_text('.lj strong') != awal)

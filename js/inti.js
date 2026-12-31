@@ -45,7 +45,9 @@ const kePos = t => jarak(S.pos.lat, S.pos.lon, t.lat, t.lon);
 const geseran = (t, f = t.lap) => f?.hasil === 'geser' && f.ulat != null ? jarak(t.lat, t.lon, f.ulat, f.ulon) : 0;
 const timbun = t => t.jenis === 'Timbun kanal';
 
-/* ---------- aturan pemeriksaan, sama dengan SKPL bagian 5.1 ---------- */
+/* ---------- aturan pemeriksaan: SKPL bagian 5.1, ditambah jarak petugas (JAUH) ---------- */
+// jarak petugas saat mengisi, ke titik rencana atau ke lokasi baru, mana yang lebih dekat
+const jarakIsi = (t, f) => { const p = f?.gps, g = geseran(t, f); return !p ? 0 : !g ? p.j : Math.min(p.j, p.lat != null ? jarak(p.lat, p.lon, f.ulat, f.ulon) : Math.abs(p.j - g)); };
 function cek(t, f) {
   const h = [], w = [], nb = f.hasil === 'batal', ada = k => N(f[k]) > 0, g = geseran(t, f);
   if (!nb) {
@@ -64,6 +66,7 @@ function cek(t, f) {
   if (t.jenis === JENIS[0] && !nb && ((ada('lebar') && (N(f.lebar) < 3 || N(f.lebar) > 7)) || (ada('dt') && (N(f.dt) < .75 || N(f.dt) > 3)))) w.push('Ukuran kanal di luar batas template DED dan RAB (lebar 3–7 m, dalam 0,75–3 m).');
   if (timbun(t) && f.kawasan && !/lindung|konservasi/.test(f.kawasan)) w.push('Timbun kanal di luar kawasan lindung atau konservasi.');
   if (f.gps?.acc > AKURASI) w.push(`Ketelitian GPS ±${nf(f.gps.acc)} m. Ambil ulang di tempat terbuka.`);
+  if (jarakIsi(t, f) > JAUH) w.push(`Laporan diisi ${jrk(jarakIsi(t, f))} dari titik, lebih jauh dari batas ${JAUH} m.`);
   const [la, lo] = g ? [f.ulat, f.ulon] : [t.lat, t.lon];
   if (!nb && INFRA.some(i => jarak(la, lo, i.lat, i.lon) < DEKAT)) w.push('Terlalu dekat dengan sekat yang sudah ada.');
   if (S.titik.some(o => o !== t && jarak(la, lo, o.lat, o.lon) < 5)) w.push('Koordinatnya sama dengan titik lain.');
