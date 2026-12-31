@@ -7,7 +7,7 @@ const op = (v, l, c) => `<option value="${esc(v)}" ${c === v ? 'selected' : ''}>
 const filt = (k, l, o) => `<label class="fl">${l}<select data-s="${k}">${op('', 'Semua', K[k])}${o.map(x => Array.isArray(x) ? op(x[0], x[1], K[k]) : op(x, x, K[k])).join('')}</select></label>`;
 let mK, gK;
 
-const kepala = judul => { const n = S.titik.filter(t => /terkirim|perencana/.test(t.status)).length; return `<header class="kp ${judul ? 'tinggi' : ''}"><div class="kb"><a class="lg" href="#/"><img src="img/logo.png" alt="Logo BPGMN"><b>SITIRTA</b></a><nav>${MENU.map(([k, l]) => `<a href="#/kantor/${k}" ${K.hal === k ? 'aria-current="page"' : ''}>${l}${k === 'periksa' && n ? `<i>${n}</i>` : ''}</a>`).join('')}</nav><span class="beta">Versi beta, data contoh</span></div>${judul || ''}</header>`; };
+const kepala = judul => { const n = S.titik.filter(t => /terkirim|perencana/.test(t.status)).length; return `<header class="kp ${judul ? 'tinggi' : ''}"><div class="kb"><a class="lg" href="#/"><img src="img/logo.png" alt="Logo BPGMN"><b>Rengam</b></a><nav>${MENU.map(([k, l]) => `<a href="#/kantor/${k}" ${K.hal === k ? 'aria-current="page"' : ''}>${l}${k === 'periksa' && n ? `<i>${n}</i>` : ''}</a>`).join('')}</nav><span class="beta">Versi beta, data contoh</span></div>${judul || ''}</header>`; };
 const judul = (a, b) => `<div class="jd"><h1>${a}</h1><p>${b}</p></div>`;
 
 /* ---------- peta ---------- */

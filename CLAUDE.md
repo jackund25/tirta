@@ -1,4 +1,4 @@
-# SITIRTA beta
+# Rengam beta
 
 Aplikasi survei titik sekat kanal dan timbun kanal di lahan gambut. Versi beta ini dipakai untuk ditunjukkan ke pimpinan. Situs statis tanpa proses build, ditayangkan lewat GitHub Pages dari cabang `main`, folder root.
 
@@ -42,7 +42,7 @@ JavaScript biasa, tanpa framework dan tanpa modul. Semua berkas `js/` berbagi sa
 ## Aturan isi
 - Hanya data contoh: kode `CTH-`, "Desa Contoh", "KHG Contoh". Jangan memasukkan koordinat rencana, jumlah titik program, anggaran, nama orang, atau isi folder `konteks/`.
 - Angka rupiah RAB tidak ditulis di kode. Pengguna membukanya dari berkas di laptopnya sendiri.
-- Nama lembaga: Badan Pengelolaan Gambut dan Mangrove Nasional, disingkat BPGMN. "SITIRTA" masih usulan nama.
+- Nama lembaga: Badan Pengelolaan Gambut dan Mangrove Nasional, disingkat BPGMN. Nama aplikasi: Rengam, dari kata Perencanaan Gambut, masih usulan (dulu SITIRTA). Nama teknis `sitirta-*` di penyimpanan dan jenis berkas jangan diganti, supaya laporan dan berkas RAB yang sudah ada tetap terbuka.
 - Label "Versi beta, data contoh" harus tetap terlihat.
 - Jangan menulis bahwa laporan terkirim ke server. Beta ini belum punya server.
 - Bahasa Indonesia sehari-hari yang rapi dan pendek. Istilah teknis tetap Inggris.

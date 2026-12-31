@@ -1,11 +1,11 @@
 /* Beranda, perpindahan halaman, dan tombol */
 function vBeranda() {
   const url = location.origin + location.pathname + '#/lapangan';
-  return `<div class="br"><header class="kb"><a class="lg" href="#/"><img src="img/logo.png" alt="Logo BPGMN"><b>SITIRTA</b></a><nav><a href="#/lapangan">Lapangan</a><a href="#/kantor/peta">Peta</a><a href="#/kantor/dasbor">Dasbor</a></nav><span class="beta">Versi beta, data contoh</span></header>
+  return `<div class="br"><header class="kb"><a class="lg" href="#/"><img src="img/logo.png" alt="Logo BPGMN"><b>Rengam</b></a><nav><a href="#/lapangan">Lapangan</a><a href="#/kantor/peta">Peta</a><a href="#/kantor/dasbor">Dasbor</a></nav><span class="beta">Versi beta, data contoh</span></header>
   <section class="hr"><div><h1>Survei infrastruktur pembasahan gambut, dari ponsel petugas ke meja kantor</h1><p>Petugas mengukur dan memotret kanal di lapangan. Kantor memeriksa laporannya, melihat kemajuannya di peta, dan memakai datanya untuk DED dan RAB.</p><div class="ad"><a class="bt bs" href="#/lapangan">${ik('device-mobile')}Buka aplikasi lapangan</a><a class="bt bs g" href="#/kantor/peta">${ik('device-laptop')}Buka data kantor</a></div></div><img class="ft" src="img/kanal-1.jpg" alt="Kanal di lahan gambut"></section>
   <section class="pt"><div class="hpq"><div class="qr">${qr(url)}</div><p>Pindai untuk membuka aplikasi lapangan di ponsel.</p></div><div><h2>Alur kerjanya</h2><ol class="alr"><li><b>Menuju titik</b>Jarak dan arah ke titik rencana terlihat di ponsel.</li><li><b>Mengisi formulir</b>Ukuran kanal, kondisi lokasi, dan empat foto. Isian yang kurang langsung diperingatkan.</li><li><b>Mengirim laporan</b>Tanpa sinyal, laporan antre di ponsel.</li><li><b>Memeriksa di kantor</b>Laporan disetujui atau dikembalikan dengan catatan.</li><li><b>Menyusun DED dan RAB</b>Ukuran sekat dan volume keluar dari data yang disetujui.</li></ol></div></section>
   <section class="bd"><h2>Beta ini dan aplikasi jadinya</h2><table class="tb"><thead><tr><th></th><th>Versi beta ini</th><th>Aplikasi jadi</th></tr></thead><tbody><tr><td>Data</td><td>Contoh, tersimpan di perangkat masing-masing</td><td>Tersimpan di server dan terlihat semua pengguna sesuai wilayahnya</td></tr><tr><td>Laporan ke kantor</td><td>Langsung di perangkat yang sama, atau lewat berkas</td><td>Otomatis dari ponsel ke kantor</td></tr><tr><td>Akun</td><td>Tanpa masuk</td><td>Akun per petugas, pemeriksa, dan pimpinan</td></tr><tr><td>DED dan RAB</td><td>Sekat permanen beton, belum disahkan</td><td>Tahap 2, setelah template semua jenis pekerjaan lengkap</td></tr></tbody></table></section>
-  <footer><p>SITIRTA adalah usulan nama dan belum ditetapkan. Badan Pengelolaan Gambut dan Mangrove Nasional.</p><button class="tx" data-a="ulang">${ik('refresh')}Ulangi data contoh dari awal</button></footer></div>`;
+  <footer><p>Rengam, dari kata Perencanaan Gambut, adalah usulan nama dan belum ditetapkan. Badan Pengelolaan Gambut dan Mangrove Nasional.</p><button class="tx" data-a="ulang">${ik('refresh')}Ulangi data contoh dari awal</button></footer></div>`;
 }
 const lap = () => location.hash.startsWith('#/lapangan'), kan = () => location.hash.startsWith('#/kantor');
 function gambar() {
@@ -13,7 +13,7 @@ function gambar() {
   if (kan()) { const h = location.hash.split('/')[2]; K.hal = MENU.some(m => m[0] === h) ? h : 'peta'; }
   document.body.className = lap() ? 'b-lap' : kan() ? 'b-kan k-' + K.hal : 'b-brd';
   app.innerHTML = lap() ? vLapangan() : kan() ? vKantor() : vBeranda();
-  document.title = lap() ? 'Aplikasi lapangan | SITIRTA beta' : kan() ? MENU.find(m => m[0] === K.hal)[1] + ' | SITIRTA beta' : 'SITIRTA beta';
+  document.title = lap() ? 'Aplikasi lapangan | Rengam beta' : kan() ? MENU.find(m => m[0] === K.hal)[1] + ' | Rengam beta' : 'Rengam beta';
   if (sc && !U.atas && $('#isi')) $('#isi').scrollTop = sc; U.atas = 0; if (dl && $('.kol1 .dft')) $('.kol1 .dft').scrollTop = dl;
   if (fok) { const e = document.getElementById(fok); if (e) { e.focus({ preventScroll: true }); try { e.setSelectionRange(kur, kur); } catch { /* bukan kolom teks */ } } }
   lap() ? setelahLapangan() : kan() && setelahKantor();

@@ -1,4 +1,4 @@
-# SITIRTA beta
+# Rengam beta
 
 Versi beta aplikasi survei infrastruktur pembasahan gambut. Semua titik, koordinat, dan laporan di dalamnya data contoh.
 
