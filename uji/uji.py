@@ -88,6 +88,11 @@ with sync_playwright() as p:
     c4 = b.new_context(viewport={'width': 360, 'height': 740}, is_mobile=True, has_touch=True); g = halaman(c4, '')
     for u, n in [('#/', 'hp-beranda'), ('#/lapangan', 'hp-lapangan'), ('#/kantor/peta', 'hp-peta'), ('#/kantor/periksa', 'hp-periksa'), ('#/kantor/data', 'hp-data'), ('#/kantor/ded', 'hp-ded')]:
         g.goto(U + u); foto(g, n); ok(f'Tidak melebar di 360 piksel: {u}', g.evaluate('document.documentElement.scrollWidth') <= 360)
+    # label beta wajib terlihat di setiap halaman dan setiap layar lapangan
+    terlihat = lambda: g.evaluate("(e => { const r = e?.getBoundingClientRect(); return !!r && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth && e.textContent === 'Versi beta, data contoh'; })(document.querySelector('.beta'))"); tanpa = []
+    for u in ['#/', '#/kantor/peta', '#/kantor/periksa', '#/kantor/data', '#/kantor/dasbor', '#/kantor/ded', '#/lapangan']: g.goto(U + u); g.wait_for_timeout(150); terlihat() or tanpa.append(u)
+    for x in ["U.scr='titik'", "U.scr='peta'", "U.scr='laporan'", "AL.d1()"] + [f"AL.d2(); U.pg={i}" for i in range(5)]: g.evaluate(f"{x}; gambar()"); g.wait_for_timeout(150); terlihat() or tanpa.append(x)
+    ok('Label beta terlihat di semua layar' + (f', kecuali {tanpa}' if tanpa else ''), not tanpa)
     g = halaman(b.new_context(viewport={'width': 1366, 'height': 820}), '#/kantor/peta'); foto(g, 'kantor-peta'); g.goto(U + '#/kantor/dasbor'); foto(g, 'kantor-dasbor'); g.goto(U + '#/'); foto(g, 'beranda')
     ok('Tidak ada galat JavaScript', not galat); b.close()
 if galat: print(*galat, sep='\n')

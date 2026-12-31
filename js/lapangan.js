@@ -4,7 +4,7 @@ const HAL = ['Lokasi', 'Ukuran kanal', 'Kondisi lokasi', 'Foto', 'Kirim'];
 const tugas = () => S.titik.filter(t => t.prov === 'Riau' || t.dekat);
 let mP, gSaya, wGps;
 
-const bilah = (judul, sub, kiri = '') => `<header class="ab">${kiri}<div><b>${judul}</b>${sub ? `<span>${sub}</span>` : ''}</div><button class="sg ${daring() ? '' : 'off'}" data-a="sinyal" title="Simulasi sinyal">${ik(daring() ? 'wifi' : 'wifi-off')}<span>${daring() ? 'Ada sinyal' : 'Tanpa sinyal'}</span></button></header>`;
+const bilah = (judul, sub, kiri = '') => `<div class="beta pita">Versi beta, data contoh</div><header class="ab">${kiri}<div><b>${judul}</b>${sub ? `<span>${sub}</span>` : ''}</div><button class="sg ${daring() ? '' : 'off'}" data-a="sinyal" title="Simulasi sinyal">${ik(daring() ? 'wifi' : 'wifi-off')}<span>${daring() ? 'Ada sinyal' : 'Tanpa sinyal'}</span></button></header>`;
 const kembali = a => `<button class="ib" data-a="${a}" aria-label="Kembali">${ik('arrow-left')}</button>`;
 
 function vTitik() {
